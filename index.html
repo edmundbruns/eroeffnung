@@ -1,0 +1,717 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Eröffnung des Monats – Schach für Anfänger</title>
+  <meta name="description" content="Monatlich freigeschaltete Schach-Eröffnungen für Anfänger mit spielbarem Brett, anklickbarer Notation und verständlichen Erklärungen." />
+  <style>
+    :root {
+      --bg: #f6f0e4;
+      --paper: #fffaf0;
+      --ink: #1f2933;
+      --muted: #64748b;
+      --line: rgba(31, 41, 51, .14);
+      --accent: #0f766e;
+      --accent-soft: rgba(15, 118, 110, .12);
+      --purple: #7c3aed;
+      --light-square: #9ca3af;
+      --dark-square: #b58863;
+      --highlight: rgba(250, 204, 21, .72);
+      --move: rgba(15, 118, 110, .35);
+      --radius: 24px;
+      --shadow: 0 18px 44px rgba(31, 41, 51, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      padding-bottom: 56px;
+    }
+
+    header {
+      padding: 22px 0 10px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.65);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      font-weight: 750;
+      font-size: .92rem;
+    }
+
+    .hero {
+      padding: 28px 0 24px;
+      display: grid;
+      grid-template-columns: 1.08fr .92fr;
+      gap: 28px;
+      align-items: end;
+    }
+
+    h1, h2, h3 { line-height: 1.08; letter-spacing: -.045em; }
+
+    h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.8rem);
+      margin: 12px 0 10px;
+      white-space: nowrap;
+    }
+
+    .lead {
+      font-size: clamp(.92rem, 1.4vw, 1.02rem);
+      color: var(--muted);
+      max-width: 760px;
+    }
+
+    .hero-card, .card {
+      background: rgba(255,250,240,.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .hero-card { padding: 22px; }
+
+    .status-line {
+      display: grid;
+      gap: 10px;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .progress {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(31, 41, 51, .10);
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 12px;
+      width: 0;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      border-radius: 999px;
+    }
+
+    .months {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 12px;
+      margin: 22px 0 30px;
+    }
+
+    .month-button {
+      min-height: 86px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255,255,255,.58);
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      align-content: space-between;
+    }
+
+    .month-button.active {
+      background: var(--accent-soft);
+      border-color: rgba(15, 118, 110, .42);
+    }
+
+    .month-name { font-weight: 900; }
+    .opening-name { color: var(--muted); font-size: .9rem; }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(320px, 520px) 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .board-card, .info-card { padding: 20px; }
+
+    .board-frame {
+      display: grid;
+      grid-template-columns: 24px 1fr 24px;
+      grid-template-rows: 24px 1fr 24px;
+      gap: 6px;
+      padding: 10px;
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      background: #e5e7eb;
+    }
+
+    .corner { min-width: 1px; min-height: 1px; }
+
+    .coords-top, .coords-bottom {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      align-items: center;
+      text-align: center;
+      font-size: .75rem;
+      font-weight: 900;
+      color: rgba(31,41,51,.75);
+    }
+
+    .coords-left, .coords-right {
+      display: grid;
+      grid-template-rows: repeat(8, 1fr);
+      align-items: center;
+      text-align: center;
+      font-size: .75rem;
+      font-weight: 900;
+      color: rgba(31,41,51,.75);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      grid-template-rows: repeat(8, minmax(0, 1fr));
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      border: 2px solid var(--ink);
+      background: var(--paper);
+    }
+
+    .square {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      font-size: clamp(1.35rem, 7.2vmin, 3.15rem);
+      line-height: 1;
+    }
+
+    .square.light { background: var(--light-square); }
+    .square.dark { background: var(--dark-square); }
+    .square.last::after { content: ""; position: absolute; inset: 0; background: var(--highlight); mix-blend-mode: multiply; }
+    
+
+    .piece {
+      z-index: 2;
+      display: block;
+      width: 1em;
+      text-align: center;
+      line-height: 1;
+      filter: drop-shadow(0 2px 1px rgba(0,0,0,.18));
+    }
+
+    .white-piece {
+      color: #ffffff;
+      text-shadow: 0 0 2px rgba(0,0,0,.75);
+    }
+
+    .black-piece { color: #111111; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      min-width: 48px;
+      min-height: 44px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.72);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(31,41,51,.06);
+    }
+
+    .btn.primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn:disabled { opacity: .38; cursor: not-allowed; }
+
+    
+
+    .flip-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .flip-row .btn {
+      border-radius: 999px;
+      min-height: 34px;
+      font-size: .9rem;
+    }
+
+    .info-top {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .info-top h2 { margin: 0; font-size: clamp(1.7rem, 3vw, 2.7rem); }
+    .meta { color: var(--muted); font-weight: 750; }
+
+    .principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .principle {
+      padding: 12px;
+      border-radius: 16px;
+      background: rgba(15, 118, 110, .09);
+      border: 1px solid rgba(15, 118, 110, .18);
+      font-weight: 760;
+    }
+
+    .notation {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 18px;
+      background: rgba(31, 41, 51, .06);
+      margin: 16px 0;
+    }
+
+    .move-button {
+      border: 1px solid var(--line);
+      background: var(--paper);
+      border-radius: 12px;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-weight: 850;
+    }
+
+    .move-button.active {
+      background: var(--ink);
+      color: white;
+      border-color: var(--ink);
+    }
+
+    .explanation {
+      padding: 16px;
+      border-left: 5px solid var(--accent);
+      border-radius: 16px;
+      background: var(--accent-soft);
+      min-height: 116px;
+    }
+
+    .explanation h3 { margin: 0 0 8px; font-size: 1.22rem; }
+    .explanation p { margin: 0; color: var(--ink); }
+
+    @media (max-width: 980px) {
+      .hero, .workspace { grid-template-columns: 1fr; }
+      .months { grid-template-columns: repeat(3, 1fr); }
+      .principles { grid-template-columns: 1fr; }
+      h1 { white-space: normal; }
+      .board-frame { padding: 8px; }
+    }
+
+    @media (max-width: 620px) {
+      header { align-items: flex-start; flex-direction: column; }
+      .months { grid-template-columns: 1fr 1fr; }
+      .month-button { min-height: 76px; }
+      .board-frame { grid-template-columns: 18px 1fr 18px; grid-template-rows: 18px 1fr 18px; gap: 4px; padding: 6px; }
+      .btn { min-width: 52px; min-height: 46px; }
+      .controls { gap: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div class="pill" id="todayLabel">Heute</div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div>
+          <span class="pill">♟️ Eröffnung des Monats · Niveau Anfänger</span>
+          <h1>Jeden Monat eine neue Schach-Eröffnung.</h1>
+          <p class="lead">Von Mai 2026 bis April 2027 wird jeden Monat automatisch eine neue Eröffnung freigeschaltet. Mit spielbarem Brett, anklickbarer Notation und einfachen Erklärungen.</p>
+        </div>
+        <aside class="hero-card">
+          <div class="status-line">
+            <div id="unlockText">Freischaltung wird berechnet …</div>
+            <div class="progress"><span id="progressBar"></span></div>
+          </div>
+        </aside>
+      </section>
+
+      <section>
+        <div class="months" id="monthList"></div>
+      </section>
+
+      <section class="workspace" id="workspace">
+        <article class="card board-card">
+          <div class="board-frame">
+            <div class="corner"></div>
+            <div class="coords-top" id="coordsTop"></div>
+            <div class="corner"></div>
+            <div class="coords-left" id="coordsLeft"></div>
+            <div class="board" id="board" aria-label="Spielbares Schachbrett"></div>
+            <div class="coords-right" id="coordsRight"></div>
+            <div class="corner"></div>
+            <div class="coords-bottom" id="coordsBottom"></div>
+            <div class="corner"></div>
+          </div>
+          <div class="controls">
+            <button class="btn" id="firstBtn" title="Zum Anfang">↞</button>
+            <button class="btn" id="prevBtn" title="Ein Zug zurück">◀</button>
+            
+            <button class="btn" id="nextBtn" title="Ein Zug vor">▶</button>
+            <button class="btn" id="lastBtn" title="Zum Ende">↠</button>
+          </div>
+          <div class="flip-row">
+            <button class="btn" id="flipBtn">Brett drehen</button>
+          </div>
+        </article>
+
+        <article class="card info-card">
+          <div class="info-top">
+            <div>
+              <div class="meta" id="monthMeta">Mai 2026</div>
+              <h2 id="openingTitle">Italienische Eröffnung</h2>
+            </div>
+            <span class="pill">Anfänger</span>
+          </div>
+          <p id="openingIntro"></p>
+          <div class="principles" id="principles"></div>
+          <h3>Notation zum Anklicken</h3>
+          <div class="notation" id="notation"></div>
+          <div class="explanation" id="explanation">
+            <h3>Start</h3>
+            <p>Klicke auf einen Zug oder nutze „Weiter“, um die Eröffnung Schritt für Schritt zu spielen.</p>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const PIECES = {
+      wK: "♔", wQ: "♕", wR: "♖", wB: "♗", wN: "♘", wP: "♙",
+      bK: "♚", bQ: "♛", bR: "♜", bB: "♝", bN: "♞", bP: "♟"
+    };
+
+    const files = ["a","b","c","d","e","f","g","h"];
+
+    const openings = [
+      { month:"Mai", year:2026, unlock:"2026-05-01", title:"Italienische Eröffnung", intro:"Weiß besetzt das Zentrum, entwickelt Springer und Läufer und bereitet die Rochade vor.", principles:["Zentrum mit e4", "Figuren entwickeln", "Rochade vorbereiten"], moves:[
+        {san:"1. e4", from:"e2", to:"e4", note:"Weiß nimmt Raum im Zentrum. Der Bauer auf e4 öffnet Linien für Dame und Läufer."},
+        {san:"… e5", from:"e7", to:"e5", note:"Schwarz kämpft ebenfalls um die Mitte."},
+        {san:"2. Sf3", from:"g1", to:"f3", note:"Der Springer greift e5 an und entwickelt sich aktiv."},
+        {san:"… Sc6", from:"b8", to:"c6", note:"Schwarz deckt e5 und entwickelt eine Figur."},
+        {san:"3. Lc4", from:"f1", to:"c4", note:"Der Läufer zielt auf f7. Dieses Feld ist zu Beginn empfindlich."},
+        {san:"… Sf6", from:"g8", to:"f6", note:"Schwarz entwickelt den Springer, greift e4 an und bringt eine weitere Figur ins Spiel."}
+      ]},
+      { month:"Juni", year:2026, unlock:"2026-06-01", title:"Spanische Eröffnung", intro:"Weiß setzt mit dem Läufer den Springer auf c6 unter Druck.", principles:["Druck auf Verteidiger", "ruhiger Aufbau", "Rochade als Ziel"], moves:[
+        {san:"1. e4", from:"e2", to:"e4", note:"Weiß startet mit Raum im Zentrum."},
+        {san:"… e5", from:"e7", to:"e5", note:"Schwarz hält dagegen."},
+        {san:"2. Sf3", from:"g1", to:"f3", note:"Der Springer greift den e5-Bauern an."},
+        {san:"… Sc6", from:"b8", to:"c6", note:"Schwarz verteidigt den Bauern."},
+        {san:"3. Lb5", from:"f1", to:"b5", note:"Der Läufer greift den Springer c6 an."},
+        {san:"… a6", from:"a7", to:"a6", note:"Schwarz fragt den Läufer: zurückziehen oder tauschen?"}
+      ]},
+      { month:"Juli", year:2026, unlock:"2026-07-01", title:"Schottische Eröffnung", intro:"Weiß öffnet früh das Zentrum und bekommt klare, offene Stellungen.", principles:["Zentrum öffnen", "klare Entwicklung", "aktive Figuren"], moves:[
+        {san:"1. e4", from:"e2", to:"e4", note:"Raum und Linien für die Figuren."},
+        {san:"… e5", from:"e7", to:"e5", note:"Schwarz besetzt ebenfalls das Zentrum."},
+        {san:"2. Sf3", from:"g1", to:"f3", note:"Angriff auf e5 und natürliche Entwicklung."},
+        {san:"… Sc6", from:"b8", to:"c6", note:"Schwarz deckt e5."},
+        {san:"3. d4", from:"d2", to:"d4", note:"Weiß greift das Zentrum direkt an."},
+        {san:"… exd4", from:"e5", to:"d4", note:"Schwarz nimmt im Zentrum. Dadurch entsteht eine offene Stellung."}
+      ]},
+      { month:"August", year:2026, unlock:"2026-08-01", title:"Damengambit", intro:"Weiß bietet scheinbar einen Bauern an, um mehr Zentrumskontrolle zu bekommen.", principles:["Zentrum mit Bauern", "Raum gewinnen", "Gambit-Idee"], moves:[
+        {san:"1. d4", from:"d2", to:"d4", note:"Weiß besetzt ein zentrales Feld und öffnet den Damenläufer."},
+        {san:"… d5", from:"d7", to:"d5", note:"Schwarz hält die Mitte fest."},
+        {san:"2. c4", from:"c2", to:"c4", note:"Weiß greift den d5-Bauern an."},
+        {san:"… e6", from:"e7", to:"e6", note:"Schwarz stützt d5 und öffnet dem Läufer f8 einen Weg."},
+        {san:"3. Sc3", from:"b1", to:"c3", note:"Weiß entwickelt den Springer und erhöht den Druck im Zentrum."},
+        {san:"… Sf6", from:"g8", to:"f6", note:"Schwarz entwickelt eine Figur und kontrolliert e4."}
+      ]},
+      { month:"September", year:2026, unlock:"2026-09-01", title:"Londoner System", intro:"Ein ruhiger Aufbau, den Anfänger gut wiedererkennen können.", principles:["sicherer Aufbau", "gleiche Struktur", "wenig Theorie"], moves:[
+        {san:"1. d4", from:"d2", to:"d4", note:"Weiß nimmt Raum im Zentrum."},
+        {san:"… d5", from:"d7", to:"d5", note:"Schwarz antwortet klassisch."},
+        {san:"2. Lf4", from:"c1", to:"f4", note:"Der Läufer wird vor dem e-Bauern entwickelt."},
+        {san:"… Sf6", from:"g8", to:"f6", note:"Schwarz entwickelt eine Figur."},
+        {san:"3. e3", from:"e2", to:"e3", note:"Weiß stabilisiert das Zentrum."},
+        {san:"… e6", from:"e7", to:"e6", note:"Schwarz entwickelt solide weiter und öffnet dem Läufer f8 den Weg."}
+      ]},
+      { month:"Oktober", year:2026, unlock:"2026-10-01", title:"Königsindischer Aufbau", intro:"Schwarz entwickelt sich flexibel mit Springer, g-Bauer und Läufer im Fianchetto.", principles:["Königssicherheit", "Fianchetto", "Gegenangriff"], moves:[
+        {san:"1. d4", from:"d2", to:"d4", note:"Weiß startet im Zentrum."},
+        {san:"… Sf6", from:"g8", to:"f6", note:"Schwarz entwickelt flexibel."},
+        {san:"2. c4", from:"c2", to:"c4", note:"Weiß nimmt mehr Raum."},
+        {san:"… g6", from:"g7", to:"g6", note:"Schwarz bereitet Lg7 vor."},
+        {san:"3. Sc3", from:"b1", to:"c3", note:"Weiß entwickelt und kontrolliert zentrale Felder."},
+        {san:"… Lg7", from:"f8", to:"g7", note:"Der Läufer steht auf der langen Diagonale."}
+      ]},
+      { month:"November", year:2026, unlock:"2026-11-01", title:"Französische Verteidigung", intro:"Schwarz baut eine feste Bauernkette auf und greift später das Zentrum an.", principles:["stabile Struktur", "Gegenangriff mit c5", "Bauernketten"], moves:[
+        {san:"1. e4", from:"e2", to:"e4", note:"Weiß besetzt das Zentrum."},
+        {san:"… e6", from:"e7", to:"e6", note:"Schwarz bereitet d5 vor."},
+        {san:"2. d4", from:"d2", to:"d4", note:"Weiß bekommt ein starkes Bauernzentrum."},
+        {san:"… d5", from:"d7", to:"d5", note:"Schwarz greift das Zentrum an."},
+        {san:"3. Sc3", from:"b1", to:"c3", note:"Weiß entwickelt eine Figur und schützt e4."},
+        {san:"… Sf6", from:"g8", to:"f6", note:"Schwarz greift e4 zusätzlich an und entwickelt sich."}
+      ]},
+      { month:"Dezember", year:2026, unlock:"2026-12-01", title:"Sizilianische Verteidigung", intro:"Schwarz greift das Zentrum von der Seite an und erzeugt unausgeglichenes Spiel.", principles:["asymmetrisch", "c-Linie", "Gegenspiel"], moves:[
+        {san:"1. e4", from:"e2", to:"e4", note:"Weiß nimmt Raum im Zentrum."},
+        {san:"… c5", from:"c7", to:"c5", note:"Schwarz greift das Feld d4 an."},
+        {san:"2. Sf3", from:"g1", to:"f3", note:"Weiß entwickelt und bereitet d4 vor."},
+        {san:"… d6", from:"d7", to:"d6", note:"Schwarz stabilisiert und hält e5 unter Kontrolle."},
+        {san:"3. d4", from:"d2", to:"d4", note:"Weiß öffnet das Zentrum."},
+        {san:"… cxd4", from:"c5", to:"d4", note:"Schwarz tauscht und erhält oft Spiel auf der c-Linie."}
+      ]},
+      { month:"Januar", year:2027, unlock:"2027-01-01", title:"Caro-Kann-Verteidigung", intro:"Eine sehr solide Antwort auf e4. Schwarz bereitet d5 vor.", principles:["solide Struktur", "ruhige Entwicklung", "gute Verteidigung"], moves:[
+        {san:"1. e4", from:"e2", to:"e4", note:"Weiß besetzt das Zentrum."},
+        {san:"… c6", from:"c7", to:"c6", note:"Schwarz bereitet d5 vor."},
+        {san:"2. d4", from:"d2", to:"d4", note:"Weiß baut ein starkes Zentrum auf."},
+        {san:"… d5", from:"d7", to:"d5", note:"Schwarz greift das Zentrum an."},
+        {san:"3. Sc3", from:"b1", to:"c3", note:"Weiß entwickelt und deckt e4."},
+        {san:"… dxe4", from:"d5", to:"e4", note:"Schwarz nimmt im Zentrum und fordert Weiß zur Rückeroberung auf."}
+      ]},
+      { month:"Februar", year:2027, unlock:"2027-02-01", title:"Skandinavische Verteidigung", intro:"Schwarz greift sofort den e4-Bauern an.", principles:["direkter Kontakt", "Tempo erkennen", "Dame vorsichtig"], moves:[
+        {san:"1. e4", from:"e2", to:"e4", note:"Weiß nimmt Raum."},
+        {san:"… d5", from:"d7", to:"d5", note:"Schwarz fordert das Zentrum heraus."},
+        {san:"2. exd5", from:"e4", to:"d5", note:"Weiß nimmt den Bauern."},
+        {san:"… Dxd5", from:"d8", to:"d5", note:"Die Dame holt den Bauern zurück."},
+        {san:"3. Sc3", from:"b1", to:"c3", note:"Weiß entwickelt mit Tempo und greift die Dame an."},
+        {san:"… Da5", from:"d5", to:"a5", note:"Die Dame weicht aus und bleibt aktiv."}
+      ]},
+      { month:"März", year:2027, unlock:"2027-03-01", title:"Englische Eröffnung", intro:"Weiß kontrolliert das Zentrum aus der Ferne mit c4.", principles:["Zentrum kontrollieren", "flexibel bleiben", "ruhiger Aufbau"], moves:[
+        {san:"1. c4", from:"c2", to:"c4", note:"Weiß kontrolliert d5 von der Seite."},
+        {san:"… e5", from:"e7", to:"e5", note:"Schwarz nimmt Raum in der Mitte."},
+        {san:"2. Sc3", from:"b1", to:"c3", note:"Weiß verstärkt die Kontrolle über d5."},
+        {san:"… Sf6", from:"g8", to:"f6", note:"Schwarz entwickelt aktiv."},
+        {san:"3. g3", from:"g2", to:"g3", note:"Weiß plant Lg2."},
+        {san:"… Sc6", from:"b8", to:"c6", note:"Schwarz entwickelt eine Figur und unterstützt den Bauern auf e5."}
+      ]},
+      { month:"April", year:2027, unlock:"2027-04-01", title:"Reti-Eröffnung", intro:"Weiß startet mit dem Springer und entscheidet später über die Bauernstruktur.", principles:["Figuren zuerst", "flexibler Plan", "Zentrum aus der Ferne"], moves:[
+        {san:"1. Sf3", from:"g1", to:"f3", note:"Weiß entwickelt eine Figur."},
+        {san:"… d5", from:"d7", to:"d5", note:"Schwarz besetzt das Zentrum."},
+        {san:"2. g3", from:"g2", to:"g3", note:"Weiß bereitet Lg2 vor."},
+        {san:"… Sf6", from:"g8", to:"f6", note:"Schwarz entwickelt normal."},
+        {san:"3. Lg2", from:"f1", to:"g2", note:"Der Läufer kontrolliert die lange Diagonale."},
+        {san:"… e6", from:"e7", to:"e6", note:"Schwarz bereitet die Entwicklung des Läufers f8 vor und baut ein stabiles Zentrum auf."}
+      ]}
+    ];
+
+    const startPosition = {
+      a1:"wR", b1:"wN", c1:"wB", d1:"wQ", e1:"wK", f1:"wB", g1:"wN", h1:"wR",
+      a2:"wP", b2:"wP", c2:"wP", d2:"wP", e2:"wP", f2:"wP", g2:"wP", h2:"wP",
+      a7:"bP", b7:"bP", c7:"bP", d7:"bP", e7:"bP", f7:"bP", g7:"bP", h7:"bP",
+      a8:"bR", b8:"bN", c8:"bB", d8:"bQ", e8:"bK", f8:"bB", g8:"bN", h8:"bR"
+    };
+
+    let selectedOpening = 0;
+    let currentPly = 0;
+    let flipped = false;
+
+    function positionAfter(ply) {
+      const position = Object.assign({}, startPosition);
+      const opening = openings[selectedOpening];
+      for (let i = 0; i < ply; i++) {
+        const move = opening.moves[i];
+        const piece = position[move.from];
+        delete position[move.from];
+        position[move.to] = piece;
+      }
+      return position;
+    }
+
+    function squareColor(fileIndex, rank) {
+      return (fileIndex + rank) % 2 === 0 ? "dark" : "light";
+    }
+
+    function parseUnlockDate(iso) {
+      const parts = iso.split("-").map(Number);
+      return new Date(parts[0], parts[1] - 1, parts[2], 0, 0, 0);
+    }
+
+    function isUnlocked(opening) {
+      return new Date() >= parseUnlockDate(opening.unlock);
+    }
+
+    function formatUnlockDate(iso) {
+      return parseUnlockDate(iso).toLocaleDateString("de-DE", { day:"2-digit", month:"long", year:"numeric" });
+    }
+
+    function renderMonths() {
+      const monthList = document.getElementById("monthList");
+      monthList.innerHTML = "";
+      openings.forEach(function(opening, index) {
+        const unlocked = isUnlocked(opening);
+        const btn = document.createElement("button");
+        btn.className = "month-button" + (index === selectedOpening ? " active" : "");
+        btn.disabled = !unlocked;
+        btn.innerHTML = "<span class='month-name'>" + opening.month + " " + opening.year + "</span>" +
+          "<span class='opening-name'>" + opening.title + "</span>" +
+          "<span class='opening-name'>" + (unlocked ? "Freigeschaltet" : "🔒 ab " + formatUnlockDate(opening.unlock)) + "</span>";
+        btn.addEventListener("click", function() {
+          if (!unlocked) return;
+          selectedOpening = index;
+          currentPly = 0;
+          renderAll();
+        });
+        monthList.appendChild(btn);
+      });
+    }
+
+    function renderCoords() {
+      const shownFiles = flipped ? files.slice().reverse() : files.slice();
+      const shownRanks = flipped ? [1,2,3,4,5,6,7,8] : [8,7,6,5,4,3,2,1];
+      const fileHtml = shownFiles.map(function(f) { return "<span>" + f + "</span>"; }).join("");
+      const rankHtml = shownRanks.map(function(r) { return "<span>" + r + "</span>"; }).join("");
+      document.getElementById("coordsTop").innerHTML = fileHtml;
+      document.getElementById("coordsBottom").innerHTML = fileHtml;
+      document.getElementById("coordsLeft").innerHTML = rankHtml;
+      document.getElementById("coordsRight").innerHTML = rankHtml;
+    }
+
+    function renderBoard() {
+      const board = document.getElementById("board");
+      const position = positionAfter(currentPly);
+      const opening = openings[selectedOpening];
+      const lastMove = currentPly > 0 ? opening.moves[currentPly - 1] : null;
+      const nextMove = opening.moves[currentPly] || null;
+      const shownFiles = flipped ? files.slice().reverse() : files.slice();
+      const shownRanks = flipped ? [1,2,3,4,5,6,7,8] : [8,7,6,5,4,3,2,1];
+      board.innerHTML = "";
+
+      shownRanks.forEach(function(rank) {
+        shownFiles.forEach(function(file) {
+          const square = file + rank;
+          const div = document.createElement("div");
+          div.className = "square " + squareColor(files.indexOf(file), rank);
+          if (lastMove && (square === lastMove.from || square === lastMove.to)) div.classList.add("last");
+          if (nextMove && square === nextMove.to) div.classList.add("possible");
+          if (position[square]) {
+            const pieceCode = position[square];
+            const colorClass = pieceCode.charAt(0) === "w" ? "white-piece" : "black-piece";
+            div.innerHTML = "<span class='piece " + colorClass + "'>" + PIECES[pieceCode] + "</span>";
+          }
+          div.addEventListener("click", function() {
+            if (nextMove && square === nextMove.to) {
+              currentPly++;
+              renderAll();
+            }
+          });
+          board.appendChild(div);
+        });
+      });
+      renderCoords();
+    }
+
+    function renderInfo() {
+      const opening = openings[selectedOpening];
+      document.getElementById("monthMeta").textContent = opening.month + " " + opening.year;
+      document.getElementById("openingTitle").textContent = opening.title;
+      document.getElementById("openingIntro").textContent = opening.intro;
+      document.getElementById("principles").innerHTML = opening.principles.map(function(p) {
+        return "<div class='principle'>" + p + "</div>";
+      }).join("");
+
+      const notation = document.getElementById("notation");
+      notation.innerHTML = "";
+      opening.moves.forEach(function(move, index) {
+        const btn = document.createElement("button");
+        btn.className = "move-button" + (index === currentPly - 1 ? " active" : "");
+        btn.textContent = move.san;
+        btn.addEventListener("click", function() {
+          currentPly = index + 1;
+          renderAll();
+        });
+        notation.appendChild(btn);
+      });
+
+      const explanation = document.getElementById("explanation");
+      if (currentPly === 0) {
+        explanation.innerHTML = "<h3>Was macht diese Eröffnung aus?</h3><p>" + opening.intro + " Spiele die Züge nach und achte auf Zentrum, Entwicklung und Königssicherheit.</p>";
+      } else {
+        const move = opening.moves[currentPly - 1];
+        explanation.innerHTML = "<h3>" + move.san + "</h3><p>" + move.note + "</p>";
+      }
+
+      document.getElementById("prevBtn").disabled = currentPly === 0;
+      document.getElementById("firstBtn").disabled = currentPly === 0;
+      document.getElementById("nextBtn").disabled = currentPly >= opening.moves.length;
+      document.getElementById("lastBtn").disabled = currentPly >= opening.moves.length;
+      
+    }
+
+    function renderStatus() {
+      const now = new Date();
+      const count = openings.filter(isUnlocked).length;
+      document.getElementById("todayLabel").textContent = "Heute: " + now.toLocaleDateString("de-DE", { day:"2-digit", month:"long", year:"numeric" });
+      document.getElementById("unlockText").textContent = count + " von " + openings.length + " Monaten sind aktuell freigeschaltet.";
+      document.getElementById("progressBar").style.width = count === 0 ? "0" : "100vw";
+    }
+
+    function renderAll() {
+      renderMonths();
+      renderStatus();
+      renderInfo();
+      renderBoard();
+    }
+
+    document.getElementById("firstBtn").addEventListener("click", function() {
+      currentPly = 0;
+      renderAll();
+    });
+
+    document.getElementById("prevBtn").addEventListener("click", function() {
+      currentPly = Math.max(0, currentPly - 1);
+      renderAll();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", function() {
+      const opening = openings[selectedOpening];
+      currentPly = Math.min(opening.moves.length, currentPly + 1);
+      renderAll();
+    });
+
+    document.getElementById("lastBtn").addEventListener("click", function() {
+      const opening = openings[selectedOpening];
+      currentPly = opening.moves.length;
+      renderAll();
+    });
+
+    document.getElementById("flipBtn").addEventListener("click", function() {
+      flipped = !flipped;
+      renderAll();
+    });
+
+    const unlockedIndexes = openings.map(function(o, i) { return isUnlocked(o) ? i : -1; }).filter(function(i) { return i >= 0; });
+    selectedOpening = unlockedIndexes.length ? unlockedIndexes[unlockedIndexes.length - 1] : 0;
+    renderAll();
+  </script>
+</body>
+</html>
